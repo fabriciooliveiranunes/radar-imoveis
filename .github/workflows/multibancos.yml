@@ -1,0 +1,22 @@
+name: Teste multibancos
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar Apify
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: python scripts/collect.py
+      - name: Salvar base
+        run: |
+          git config user.name radar-bot
+          git config user.email radar-bot@users.noreply.github.com
+          git add data/multibancos.json
+          git diff --cached --quiet || git commit -m "Atualiza base multibancos"
+          git push
